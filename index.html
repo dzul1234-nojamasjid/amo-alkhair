@@ -686,19 +686,47 @@
       safeSet(STORAGE_KEY_ACTIVITIES, JSON.stringify(mosqueActivities));
     }
 
+    // Helper to ensure dates are always YYYY-MM-DD
+    function normalizeDateString(dateStr) {
+      if (!dateStr) return "";
+      if (dateStr.includes("T")) dateStr = dateStr.split("T")[0];
+      if (dateStr.includes("/")) {
+        const parts = dateStr.split("/");
+        if (parts.length === 3) {
+          const m = parts[0].padStart(2, '0');
+          const d = parts[1].padStart(2, '0');
+          const y = parts[2];
+          return `${y}-${m}-${d}`;
+        }
+      }
+      return dateStr;
+    }
+
     async function syncFromCloud(manualClick = false) {
       const statusPill = document.getElementById("dbStatusPill");
       statusPill.textContent = "⏳ Syncing...";
       try {
         const res = await callWorker("LIST_ACTIVITIES");
-        mosqueActivities = res.data || [];
+        
+        // Map through data and force date format
+        mosqueActivities = (res.data || []).map(item => {
+          if (item.date) item.date = normalizeDateString(item.date);
+          return item;
+        });
+
         saveLocalCache();
         statusPill.textContent = "🟢 Cloud Connected";
         renderAll();
         if (manualClick) showToast("Synced with Supabase via Worker");
       } catch (err) {
         statusPill.textContent = "🔴 Offline (Cached)";
-        try { mosqueActivities = JSON.parse(safeGet(STORAGE_KEY_ACTIVITIES) || "[]"); } catch { mosqueActivities = []; }
+        try { 
+          mosqueActivities = JSON.parse(safeGet(STORAGE_KEY_ACTIVITIES) || "[]"); 
+          mosqueActivities = mosqueActivities.map(item => {
+            if (item.date) item.date = normalizeDateString(item.date);
+            return item;
+          });
+        } catch { mosqueActivities = []; }
         renderAll();
         if (manualClick) showToast("Sync error: " + err.message);
       }
@@ -1060,7 +1088,9 @@
       if (!currentRole) { showToast("Please login first"); return; }
 
       const title = (document.getElementById("activityTitleInput").value || "").trim();
-      const date = document.getElementById("activityDateInput").value || selectedDateStr;
+      let date = document.getElementById("activityDateInput").value || selectedDateStr;
+      date = normalizeDateString(date);
+      
       const category = document.getElementById("activityCategoryInput").value;
       const status = document.getElementById("activityStatusInput").value;
       const time = document.getElementById("activityTimeInput").value;
@@ -1114,7 +1144,7 @@
       if (!act) return;
       editingActivityId = id;
       document.getElementById("activityTitleInput").value = act.title;
-      document.getElementById("activityDateInput").value = act.date;
+      document.getElementById("activityDateInput").value = normalizeDateString(act.date);
       document.getElementById("activityCategoryInput").value = act.category;
       document.getElementById("activityStatusInput").value = act.status || "Active";
       document.getElementById("activityTimeInput").value = act.time || "";
@@ -1243,7 +1273,13 @@
           const list = Array.isArray(parsed) ? parsed : (parsed.activities || parsed.records);
           if (!Array.isArray(list)) throw new Error("Invalid backup format");
 
-          const res = await callWorker("RESTORE_BACKUP", { records: list });
+          // Normalize dates in backup before restoring
+          const normalizedList = list.map(item => {
+             if (item.date) item.date = normalizeDateString(item.date);
+             return item;
+          });
+
+          const res = await callWorker("RESTORE_BACKUP", { records: normalizedList });
           await syncFromCloud(false);
           showToast(`Restored ${res.count} records`);
         } catch (err) {
