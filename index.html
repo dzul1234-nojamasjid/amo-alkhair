@@ -20,6 +20,15 @@
       --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.28);
       --danger-color: #ef4444; --danger-bg: rgba(239, 68, 68, 0.15);
     }
+     [data-theme="red"] {
+      --bg-primary: #1c0b0e; --bg-secondary: #291115; --bg-card: #36161c; --bg-card-hover: #451d24;
+      --border-subtle: rgba(244, 168, 178, 0.16); --border-strong: rgba(251, 191, 36, 0.45);
+      --text-primary: #fdf2f4; --text-secondary: #e5c3c8; --text-muted: #b0848b;
+      --accent-primary: #fbbf24; --accent-primary-text: #240d11; --accent-secondary: #fb7185;
+      --friday-tint: rgba(251, 113, 133, 0.12); --alert-bg: rgba(251, 191, 36, 0.16);
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --danger-color: #f87171; --danger-bg: rgba(248, 113, 113, 0.18);
+    }
     [data-theme="blue"] {
       --bg-primary: #0c1726; --bg-secondary: #122238; --bg-card: #172b46; --bg-card-hover: #1e3657;
       --border-subtle: rgba(168, 203, 240, 0.16); --border-strong: rgba(125, 211, 252, 0.45);
@@ -291,7 +300,7 @@
     <header class="card top-header">
       <div class="brand-area">
         <h1>🕌 Al-KHAIR ASSET MANAGEMENT &amp; OPERATIONS TEAM</h1>
-        <div class="brand-sub">Internal Mosque Maintenance, Operations &amp; Asset Schedule (Cloudflare Secured)</div>
+        <div class="brand-sub">Internal Mosque Maintenance, Operations &amp; Asset Schedule</div>
         <div class="live-clock-box">
           <span class="pill" id="roleBadgePill">🔒 Locked</span>
           <span class="pill" id="dbStatusPill">☁️ Ready</span>
@@ -304,6 +313,7 @@
         <div class="theme-dots" title="Choose Theme">
           <button class="theme-dot active" data-set-theme="green" style="background:#14382b;" title="Dark Mosque Green"></button>
           <button class="theme-dot" data-set-theme="blue" style="background:#1a3a63;" title="Tranquil Blue"></button>
+          <button class="theme-dot" data-set-theme="red" style="background:#5c1922;" title="Dark Crimson Red"></button>
           <button class="theme-dot" data-set-theme="yellow" style="background:#e7d5a3;" title="Warm Sand"></button>
           <button class="theme-dot" data-set-theme="charcoal" style="background:#262a33;" title="Soft Night"></button>
         </div>
@@ -588,7 +598,7 @@
       renderAll();
     }
 
-    async function handlePinLogin() {
+async function handlePinLogin() {
       const inputEl = document.getElementById("pinLoginInput");
       const errEl = document.getElementById("loginErrorMsg");
       const btn = document.getElementById("loginSubmitBtn");
@@ -607,6 +617,14 @@
         sessionStorage.setItem(SESSION_ROLE_KEY, currentRole);
         sessionStorage.setItem(SESSION_PIN_KEY, sessionPin);
         inputEl.value = "";
+
+        // Set default theme by role (ADMIN -> Dark Red, USERS -> Dark Blue)
+        if (currentRole === "ADMIN") {
+          applyTheme("red");
+        } else {
+          applyTheme("blue");
+        }
+
         applyRolePermissions();
         await syncFromCloud(false);
         showToast(`Welcome ${currentRole}`);
