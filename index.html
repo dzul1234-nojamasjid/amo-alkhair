@@ -266,21 +266,17 @@
 </head>
 <body>
 
-  <!-- PRIVATE TEAM LOGIN GATE -->
+<!-- PRIVATE TEAM LOGIN GATE -->
   <div class="login-gate" id="loginGate">
     <div class="login-box">
       <div style="font-size:2rem; margin-bottom:0.35rem;">🔐</div>
       <h2 style="font-size:1.15rem; font-weight:800; color:var(--accent-primary);">Al-KHAIR ASSET MANAGEMENT &amp; OPERATIONS TEAM</h2>
-      <p style="font-size:0.8rem; color:var(--text-secondary); margin-top:0.35rem;">Internal Operations Portal • Cloudflare Protected</p>
+      <p style="font-size:0.8rem; color:var(--text-secondary); margin-top:0.35rem;">Internal Operations Portal</p>
       
       <input type="password" id="pinLoginInput" class="pin-input" maxlength="10" placeholder="••••" inputmode="numeric" onkeydown="if(event.key==='Enter') handlePinLogin()" />
       
       <button class="btn btn-accent" id="loginSubmitBtn" style="width:100%; padding:0.65rem; font-size:0.9rem;" onclick="handlePinLogin()">🔓 Login to AMO Portal</button>
       <div id="loginErrorMsg" style="color:var(--danger-color); font-size:0.78rem; margin-top:0.6rem; min-height:1.1rem;"></div>
-      <div style="font-size:0.7rem; color:var(--text-muted); margin-top:0.8rem;">
-        • <strong>ADMIN PIN:</strong> Read, Write, Execute, Purge &amp; Logs<br/>
-        • <strong>USERS PIN:</strong> Read &amp; Write Only
-      </div>
     </div>
   </div>
 
